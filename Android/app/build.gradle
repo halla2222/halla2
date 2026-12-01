@@ -31,4 +31,7 @@ def bundledWeb = tasks.register('bundleSharedWeb', Sync) {
     }
     into layout.buildDirectory.dir('generated/sharedWeb')
 }
-android.sourceSets.main.assets.srcDir(bundledWeb)
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/sharedWeb'))
+tasks.named('preBuild').configure {
+    dependsOn(bundledWeb)
+}
