@@ -1,0 +1,27 @@
+name: Build Halla2 for iPhone
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Booking rules
+        run: node --test tests/core.test.cjs
+      - name: Build iPhone Simulator app
+        run: xcodebuild -project Halla2.xcodeproj -scheme Halla2 -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/simulator CODE_SIGNING_ALLOWED=NO build
+      - name: Archive device app without signing
+        run: xcodebuild -project Halla2.xcodeproj -scheme Halla2 -configuration Release -destination 'generic/platform=iOS' -archivePath build/Halla2.xcarchive CODE_SIGNING_ALLOWED=NO archive
+      - name: Package archive
+        run: ditto -c -k --keepParent build/Halla2.xcarchive build/Halla2.xcarchive.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Halla2-unsigned-archive
+          path: build/Halla2.xcarchive.zip
+          retention-days: 7

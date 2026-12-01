@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ICpIyZ+YD/iKeaE5HM8KfKOoLdW5ahzf8Pp1pyak7zI=' 'sha256-inunMhvljoCEDVfhYNibM0ffia5aurwDPFS5na7nMnk=' 'sha256-323vo23oHm8TOv+ClZsXt2AVfEKAaSBoPvd6XlPQRd0=' 'sha256-mw5LbJ4bE4h9cBXUcVebQbV10L8M7ea6MgSgp4TRRNM='; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Halla2 · Barber appointments</title><style>:root {
+  --ink: #1c2925;
+  --paper: #f8f5ed;
+  --surface: #fffdf7;
+  --muted: #53635b;
+  --gold: #e6bd72;
+  --line: #d8ddcf;
+  --green: #153e34;
+  --teal: #26695a;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #b47623;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+button {
+  touch-action: manipulation;
+}
+#app {
+  min-height: 100vh;
+  max-width: 660px;
+  margin: auto;
+  padding: 0 0 calc(90px + env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+  gap: 10px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 29px/1 var(--serif);
+  letter-spacing: -1.4px;
+}
+.brand svg {
+  color: var(--teal);
+}
+.workspace,
+.chip,
+.quiet,
+.back,
+.link,
+.navbtn {
+  border: 0;
+  background: transparent;
+}
+.workspace {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  margin: 20px 18px 0;
+  padding: 24px 24px 25px;
+  background: var(--green);
+  color: #fffaf1;
+  border-radius: 19px;
+}
+.hero h1 {
+  font: normal clamp(34px, 7vw, 45px)/1.04 var(--serif);
+  letter-spacing: -1.9px;
+  max-width: 85%;
+  margin: 14px 0 12px;
+}
+.hero p {
+  margin: 0;
+  color: #e3e7d9;
+  line-height: 1.5;
+  font-size: 14px;
+  max-width: 80%;
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+.hero .eyebrow {
+  color: var(--gold);
+}
+.pole {
+  position: absolute;
+  right: 19px;
+  top: -15px;
+  width: 12px;
+  height: 120px;
+  transform: rotate(13deg);
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    140deg,
+    #dfc28b 0 8px,
+    #f2e7ce 8px 16px,
+    #377363 16px 24px
+  );
+}
+main {
+  padding: 0 18px;
+}
+.row,
+.spread,
+.sectionhead,
+.navinner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.spread,
+.sectionhead {
+  justify-content: space-between;
+}
+.sectionhead {
+  margin: 25px 0 13px;
+}
+.sectionhead h2,
+h2 {
+  font: normal 26px/1.15 var(--serif);
+  letter-spacing: -0.8px;
+  margin: 0;
+}
+.rule {
+  color: var(--muted);
+  font-size: 13px;
+}
+.search {
+  margin-top: 18px;
+}
+.search input,
+input:not([type="file"]),
+select,
+textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #c3cbbe;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 11px;
+  padding: 12px 13px;
+  min-height: 45px;
+}
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 3px;
+  flex-wrap: wrap;
+}
+.chip {
+  font-size: 13px;
+  padding: 9px 14px;
+  min-height: 39px;
+  border-radius: 30px;
+  border: 1px solid #c6cebf;
+}
+.chip[aria-pressed="true"] {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.card,
+.box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  padding: 15px;
+}
+.portrait {
+  flex: none;
+  width: 58px;
+  height: 68px;
+  border-radius: 9px;
+  background: #daebe1;
+  color: #215645;
+  display: grid;
+  place-items: center;
+  font: italic 25px var(--serif);
+  position: relative;
+  overflow: hidden;
+}
+.portrait:after {
+  content: "";
+  position: absolute;
+  width: 115%;
+  height: 9px;
+  bottom: -3px;
+  transform: rotate(-11deg);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    currentColor 4px 6px
+  );
+  opacity: 0.28;
+}
+.portrait.clay {
+  background: #f0d8ca;
+  color: #86452f;
+}
+.portrait.olive {
+  background: #e0e3b9;
+  color: #4c5728;
+}
+.meta {
+  flex: 1;
+  min-width: 0;
+}
+.card strong,
+.name {
+  display: block;
+  font: 600 22px/1.14 var(--serif);
+  letter-spacing: -0.6px;
+}
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.small {
+  font-size: 12px;
+}
+.card .sub {
+  display: block;
+  margin: 3px 0;
+}
+.tag,
+.status {
+  font-size: 11px;
+  font-weight: 650;
+  color: #285e4d;
+  background: #e3ede1;
+  border-radius: 20px;
+  padding: 4px 8px;
+  display: inline-block;
+}
+.arrow {
+  color: var(--teal);
+  font-size: 20px;
+}
+.box {
+  padding: 17px;
+  margin: 12px 0;
+}
+.box p {
+  line-height: 1.55;
+}
+.top {
+  padding: 23px 0 8px;
+}
+.top h1 {
+  font: normal 36px/1.08 var(--serif);
+  letter-spacing: -1.4px;
+  margin: 12px 0;
+}
+.top p,
+.empty p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.back,
+.link,
+.quiet {
+  color: var(--teal);
+  font-weight: 650;
+  min-height: 42px;
+  padding: 7px 4px;
+}
+.primary,
+.secondary,
+.danger {
+  padding: 12px 16px;
+  border-radius: 10px;
+  min-height: 44px;
+  font-weight: 650;
+  border: 1px solid transparent;
+}
+.primary {
+  background: var(--green);
+  color: white;
+}
+.secondary {
+  background: transparent;
+  border-color: #adbdae;
+  color: var(--green);
+}
+.danger {
+  background: #f7e7df;
+  color: #822c1c;
+}
+.wide {
+  width: 100%;
+  margin: 7px 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 2px;
+}
+.field {
+  display: block;
+  margin: 14px 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.field input,
+.field select,
+.field textarea {
+  display: block;
+  margin-top: 6px;
+}
+.field small {
+  font-weight: 400;
+}
+.dategrid {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 2px 7px;
+}
+.dategrid .chip {
+  white-space: nowrap;
+}
+.price {
+  font-weight: 680;
+}
+.empty {
+  text-align: center;
+  padding: 25px 16px;
+  background: #eff1e6;
+  border-radius: 13px;
+  margin-top: 12px;
+}
+.empty strong {
+  font: normal 23px var(--serif);
+}
+.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: auto;
+  max-width: 660px;
+  background: rgba(248, 245, 237, 0.97);
+  border-top: 1px solid var(--line);
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom));
+  z-index: 3;
+}
+.navinner {
+  justify-content: space-around;
+}
+.navbtn {
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  min-width: 61px;
+  min-height: 44px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.navbtn.active {
+  color: var(--green);
+  font-weight: 750;
+}
+.navbtn.active svg {
+  stroke-width: 2.6;
+}
+.msg {
+  max-width: 83%;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #e5eadd;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+}
+.msg.mine {
+  margin-left: auto;
+  background: #d1e6da;
+}
+.msg p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.msg time {
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.msg img,
+.thumb {
+  width: 100%;
+  max-width: 230px;
+  border-radius: 8px;
+}
+.toast {
+  z-index: 9;
+  position: fixed;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #172b24;
+  color: white;
+  padding: 11px 14px;
+  border-radius: 10px;
+  max-width: min(90vw, 520px);
+  width: max-content;
+  font-size: 14px;
+}
+.error {
+  color: #852e21;
+  background: #fae7df;
+  padding: 10px;
+  border-radius: 8px;
+}
+.hidden,
+[hidden] {
+  display: none !important;
+}
+.item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child {
+  border: 0;
+}
+.visit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+dialog {
+  max-width: min(420px, 90vw);
+  border: 0;
+  padding: 22px;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface);
+}
+dialog::backdrop {
+  background: #091b1588;
+}
+.attach {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.attach:focus-within {
+  outline: 2px solid var(--teal);
+}
+.attach input {
+  width: 1px;
+  opacity: 0;
+}
+.demofoot {
+  margin: 12px 2px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.live-dot {
+  display: inline-block;
+  margin-right: 5px;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #63947a;
+}
+textarea {
+  resize: vertical;
+}
+.status.cancelled {
+  color: #6a5a54;
+  background: #eae2dc;
+}
+.status.requested {
+  color: #735015;
+  background: #f6eac9;
+}
+.top .portrait {
+  width: 80px;
+  height: 86px;
+  font-size: 34px;
+}
+.money {
+  text-align: right;
+  font-weight: bold;
+}
+label strong {
+  font-weight: 650;
+}
+p {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 690px) {
+  body {
+    background: #e4e8df;
+  }
+  #app {
+    box-shadow: 0 0 0 1px #d0d8c9;
+  }
+  .hero {
+    margin: 23px 24px 0;
+  }
+  main {
+    padding: 0 24px;
+  }
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+</style></head>
+<body><div id="app"><main><h1>Halla2</h1><p>Opening your workspace…</p></main></div>
+<div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+<dialog id="confirm" aria-labelledby="confirmTitle"><form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmBody"></p><div class="actions"><button class="secondary" value="no" autofocus>Go back</button><button class="danger" value="yes" id="yes">Confirm</button></div></form></dialog>
+<script>window.H2_CONFIG={url:"",publishableKey:""};</script><script>/* Shared by the iPhone app and the portable preview. */
+(function (root) {
+  "use strict";
+  const zone = "Asia/Beirut";
+  const ids = {
+    shop: "10000000-0000-4000-8000-000000000001",
+    client: "20000000-0000-4000-8000-000000000001",
+    barber: "20000000-0000-4000-8000-000000000002",
+    owner: "20000000-0000-4000-8000-000000000003",
+  };
+  const barbers = [
+    {
+      id: "30000000-0000-4000-8000-000000000001",
+      shop_id: ids.shop,
+      name: "Karim N.",
+      area: "Hamra",
+      specialty: "Skin fades & scissor cuts",
+      initials: "KN",
+      color: "teal",
+      home: true,
+      bio: "Clean tapers, textured tops and a careful finish. Karim takes a little extra time on the consultation.",
+    },
+    {
+      id: "30000000-0000-4000-8000-000000000002",
+      shop_id: ids.shop,
+      name: "Jad M.",
+      area: "Mar Mikhael",
+      specialty: "Classic cuts & beard shaping",
+      initials: "JM",
+      color: "clay",
+      home: false,
+      bio: "Classic cuts with soft edges, plus straight-line beard shaping. Bring a reference or ask for a suggestion.",
+    },
+    {
+      id: "30000000-0000-4000-8000-000000000003",
+      shop_id: ids.shop,
+      name: "Sami A.",
+      area: "Achrafieh",
+      specialty: "Curls & longer styles",
+      initials: "SA",
+      color: "olive",
+      home: true,
+      bio: "Shape, movement and a cut that grows out well. Sami works with curls and longer lengths.",
+    },
+  ];
+  const services = [
+    { id: "cut", name: "Haircut", minutes: 45, price: 20 },
+    { id: "beard", name: "Beard trim", minutes: 30, price: 12 },
+    { id: "cut-beard", name: "Haircut & beard", minutes: 60, price: 30 },
+  ];
+  function parts(date) {
+    return Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      })
+        .formatToParts(date)
+        .map((p) => [p.type, p.value]),
+    );
+  }
+  function key(date) {
+    const p = parts(date);
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  function beirutTime(dateKey, hour) {
+    const wall = Date.parse(
+      dateKey + "T" + String(hour).padStart(2, "0") + ":00:00Z",
+    );
+    let instant = wall;
+    for (let i = 0; i < 3; i++) {
+      const p = parts(new Date(instant));
+      const seen = Date.parse(
+        p.year +
+          "-" +
+          p.month +
+          "-" +
+          p.day +
+          "T" +
+          p.hour +
+          ":" +
+          p.minute +
+          ":00Z",
+      );
+      instant += wall - seen;
+    }
+    const result = new Date(instant);
+    if (key(result) !== dateKey || Number(parts(result).hour) !== Number(hour))
+      throw Error("That local time is unavailable.");
+    return result.toISOString();
+  }
+  // Lebanon MOBILE classification from libphonenumber-js 1.13.17 (Google numbering metadata).
+  const lbMobile =
+    /^(?:(?:(?:3|81)\d|7(?:[01]\d|6[013-9]|8[7-9]|9[0-4]))\d{5})$/;
+  function lebaneseMobile(input) {
+    const invalid = () => {
+      throw Error(
+        "Enter a Lebanese mobile number, such as 03 123 456 or 71 234 567.",
+      );
+    };
+    let n = String(input ?? "")
+      .trim()
+      .replace(/[٠-٩]/g, (ch) => String(ch.charCodeAt(0) - 0x660))
+      .replace(/[۰-۹]/g, (ch) => String(ch.charCodeAt(0) - 0x6f0))
+      .replace(/[\s().\-\u200e\u200f\u061c]/g, "");
+    if (n.startsWith("00961")) n = n.slice(5);
+    else if (n.startsWith("+961")) n = n.slice(4);
+    else if (n.startsWith("00") || n.startsWith("+")) invalid();
+    if (/^0[0-9]{7}$/.test(n)) n = n.slice(1);
+    if (!lbMobile.test(n)) invalid();
+    return "+961" + n;
+  }
+  function uuid() {
+    return crypto.randomUUID();
+  }
+  function seed(now = new Date()) {
+    const slots = [];
+    for (let d = 0; d < 8; d++) {
+      const day = key(new Date(now.getTime() + d * 86400000));
+      for (const [i, b] of barbers.entries())
+        for (const hour of [10 + i, 13 + i, 16 + i]) {
+          const starts_at = beirutTime(day, hour);
+          if (Date.parse(starts_at) > now.getTime())
+            slots.push({
+              id: uuid(),
+              barber_id: b.id,
+              starts_at,
+              taken: false,
+            });
+        }
+    }
+    return {
+      barbers: structuredClone(barbers),
+      services: structuredClone(services),
+      slots,
+      bookings: [],
+      messages: [],
+      blocks: [],
+      reports: [],
+    };
+  }
+  function fail(msg) {
+    throw Error(msg);
+  }
+  function trim(s, n) {
+    return String(s || "")
+      .trim()
+      .slice(0, n);
+  }
+  function active(b) {
+    return ["requested", "confirmed"].includes(b.status);
+  }
+  function mutate(db, actor, action, p, now = Date.now()) {
+    const isStaff = (barberId) =>
+      actor.role === "owner" ||
+      (actor.role === "barber" && actor.barber_id === barberId);
+    const barber = (id) =>
+      db.barbers.find((b) => b.id === id) || fail("Barber unavailable.");
+    if (action === "reserve") {
+      if (actor.role !== "client") fail("Open the client workspace to book.");
+      const old = db.bookings.find(
+        (b) => b.id === p.id && b.client_id === actor.id,
+      );
+      if (old) return old;
+      const slot = db.slots.find((s) => s.id === p.slot_id);
+      if (!slot || slot.taken || Date.parse(slot.starts_at) <= now)
+        fail("This time is no longer available.");
+      const b = barber(slot.barber_id),
+        svc = db.services.find((s) => s.id === p.service_id);
+      if (
+        !svc ||
+        !trim(p.client_name, 80) ||
+        !["shop", "home"].includes(p.visit) ||
+        (p.visit === "home" && (!b.home || !trim(p.address, 240)))
+      )
+        fail("Check your service, name and visit details.");
+      const row = {
+        id: p.id,
+        client_id: actor.id,
+        barber_id: b.id,
+        starts_at: slot.starts_at,
+        slot_id: slot.id,
+        status: "requested",
+        service_id: svc.id,
+        service_name: svc.name,
+        minutes: svc.minutes,
+        price: svc.price,
+        client_name: trim(p.client_name, 80),
+        visit: p.visit,
+        address: p.visit === "home" ? trim(p.address, 240) : "",
+      };
+      slot.taken = true;
+      db.bookings.unshift(row);
+      return row;
+    }
+    if (action === "status") {
+      const b = db.bookings.find((v) => v.id === p.id);
+      if (!b) fail("Booking unavailable.");
+      const staff = isStaff(b.barber_id),
+        mine = b.client_id === actor.id;
+      if (b.status === p.status && (staff || mine)) return b;
+      const allowed =
+        (p.status === "cancelled" && active(b) && (staff || mine)) ||
+        (p.status === "confirmed" && b.status === "requested" && staff) ||
+        (p.status === "completed" &&
+          b.status === "confirmed" &&
+          staff &&
+          Date.parse(b.starts_at) <= now);
+      if (!allowed) fail("That appointment change is unavailable.");
+      b.status = p.status;
+      if (p.status === "cancelled")
+        db.slots.find((s) => s.id === b.slot_id).taken = false;
+      return b;
+    }
+    if (action === "slot") {
+      barber(p.barber_id);
+      if (!isStaff(p.barber_id))
+        fail("Only the barber or shop owner can open a time.");
+      const date = new Date(p.starts_at);
+      if (
+        !Number.isFinite(date.getTime()) ||
+        date.getTime() <= now ||
+        parts(date).minute !== "00" ||
+        date.getUTCSeconds() !== 0
+      )
+        fail("Choose a future time on the hour.");
+      if (
+        db.slots.some(
+          (s) =>
+            s.barber_id === p.barber_id &&
+            Date.parse(s.starts_at) === date.getTime(),
+        )
+      )
+        fail("That time already exists.");
+      db.slots.push({
+        id: uuid(),
+        barber_id: p.barber_id,
+        starts_at: date.toISOString(),
+        taken: false,
+      });
+      return;
+    }
+    if (["send", "block", "report"].includes(action)) {
+      barber(p.barber_id);
+      if (
+        actor.id !== p.client_id &&
+        !(actor.role === "barber" && actor.barber_id === p.barber_id)
+      )
+        fail("Private conversation.");
+      const pair = (x) =>
+        x.barber_id === p.barber_id && x.client_id === p.client_id;
+      if (action === "block") {
+        if (!db.blocks.some((x) => pair(x) && x.by === actor.id))
+          db.blocks.push({
+            barber_id: p.barber_id,
+            client_id: p.client_id,
+            by: actor.id,
+          });
+        return;
+      }
+      if (action === "report") {
+        const m = db.messages.find(
+          (m) => m.id === p.message_id && pair(m) && m.sender_id !== actor.id,
+        );
+        if (!m) fail("Choose a received message.");
+        db.reports.push({ message_id: m.id, by: actor.id });
+        return;
+      }
+      if (db.blocks.some(pair)) fail("This conversation is blocked.");
+      if (!trim(p.body, 1000) && !p.photo)
+        fail("Write a message or add a photo.");
+      if (
+        p.photo &&
+        (!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.photo) ||
+          p.photo.length > 180000)
+      )
+        fail("Choose a smaller photo.");
+      if (db.messages.some((m) => m.id === p.id && m.sender_id === actor.id))
+        return;
+      db.messages.push({
+        id: p.id,
+        barber_id: p.barber_id,
+        client_id: p.client_id,
+        sender_id: actor.id,
+        body: trim(p.body, 1000),
+        photo: p.photo || "",
+        created_at: new Date(now).toISOString(),
+      });
+      return;
+    }
+    fail("Unknown action.");
+  }
+  function actorFor(role) {
+    return {
+      id: ids[role],
+      role,
+      barber_id: role === "barber" ? barbers[0].id : null,
+      shop_id: role === "owner" ? ids.shop : null,
+    };
+  }
+  function visible(db, a) {
+    const staff = (id) =>
+      a.role === "owner" || (a.role === "barber" && a.barber_id === id);
+    return {
+      ...db,
+      bookings: db.bookings.filter(
+        (b) => b.client_id === a.id || staff(b.barber_id),
+      ),
+      messages: db.messages.filter(
+        (m) =>
+          m.client_id === a.id ||
+          (a.role === "barber" && m.barber_id === a.barber_id),
+      ),
+      blocks: db.blocks.filter(
+        (m) =>
+          m.client_id === a.id ||
+          (a.role === "barber" && m.barber_id === a.barber_id),
+      ),
+      reports: [],
+    };
+  }
+  root.H2Core = {
+    lebaneseMobile,
+    seed,
+    mutate,
+    visible,
+    actorFor,
+    barbers,
+    services,
+    key,
+    parts,
+    beirutTime,
+    zone,
+    uuid,
+    active,
+  };
+  if (typeof module !== "undefined") module.exports = root.H2Core;
+})(globalThis);
+</script><script>const Data = (() => {
+  const core = H2Core,
+    cfg = window.H2_CONFIG,
+    storeKey = "halla2.demo.v1",
+    roleKey = "halla2.role.v1";
+  let session = null,
+    actor = null,
+    mode = "demo",
+    snapshot = null,
+    refreshing = null;
+  const configured = Boolean(cfg.url && cfg.publishableKey);
+  const native = () => window.webkit?.messageHandlers?.halla;
+  async function keychain(op, value = "") {
+    if (native()) return native().postMessage({ op, value });
+  }
+  const base = () => cfg.url.replace(/\/$/, "");
+  async function request(
+    path,
+    { method = "GET", body, token, headers = {} } = {},
+  ) {
+    const res = await fetch(base() + path, {
+      method,
+      headers: {
+        apikey: cfg.publishableKey,
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...headers,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const txt = await res.text();
+    let value = null;
+    try {
+      value = txt ? JSON.parse(txt) : null;
+    } catch {}
+    if (!res.ok)
+      throw Error(
+        value?.message ||
+          value?.msg ||
+          value?.error_description ||
+          "The server could not complete this request.",
+      );
+    return value;
+  }
+  async function saveSession(s) {
+    session = s;
+    await keychain("sessionSet", s ? JSON.stringify(s) : "");
+  }
+  async function getToken() {
+    if (!session) throw Error("Sign in to continue.");
+    if (Date.now() / 1000 < session.expires_at - 60)
+      return session.access_token;
+    if (!refreshing)
+      refreshing = request("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: { refresh_token: session.refresh_token },
+      })
+        .then(async (s) => {
+          await saveSession(s);
+          return s.access_token;
+        })
+        .finally(() => {
+          refreshing = null;
+        });
+    return refreshing;
+  }
+  function localDB() {
+    const raw = localStorage.getItem(storeKey);
+    if (raw) return JSON.parse(raw);
+    const db = core.seed();
+    localStorage.setItem(storeKey, JSON.stringify(db));
+    return db;
+  }
+  async function list(name, query = "", token = null) {
+    const all = [];
+    for (let offset = 0; ; offset += 100) {
+      const batch = await request(
+        "/rest/v1/h2_" +
+          name +
+          "?select=*" +
+          query +
+          "&limit=100&offset=" +
+          offset,
+        { token },
+      );
+      all.push(...batch);
+      if (batch.length < 100) return all;
+    }
+  }
+  async function sync() {
+    if (mode === "demo") {
+      snapshot = core.visible(localDB(), actor || core.actorFor("client"));
+      return;
+    }
+    const token = session ? await getToken() : null;
+    const now = new Date().toISOString();
+    const [barbers, services, slots, team, bookings, messages, blocks] =
+      await Promise.all([
+        list("barbers", "&order=name,id", token),
+        list("services", "&order=price,id", token),
+        list(
+          "slots",
+          "&starts_at=gt." +
+            now +
+            "&starts_at=lt." +
+            new Date(Date.now() + 60 * 86400000).toISOString() +
+            "&order=starts_at,id",
+          token,
+        ),
+        token ? list("team", "&order=user_id", token) : [],
+        token ? list("bookings", "&order=starts_at.desc,id", token) : [],
+        token ? list("messages", "&order=created_at,id", token) : [],
+        token ? list("blocks", "&order=client_id,barber_id,by", token) : [],
+      ]);
+    actor = token
+      ? {
+          id: session.user.id,
+          role: team[0]?.role || "client",
+          barber_id: team[0]?.barber_id,
+          shop_id: team[0]?.shop_id,
+        }
+      : null;
+    snapshot = { barbers, services, slots, bookings, messages, blocks };
+  }
+  async function demo(role = "client") {
+    mode = "demo";
+    actor = core.actorFor(role);
+    localStorage.setItem(roleKey, role);
+    await sync();
+  }
+  async function start() {
+    if (configured) {
+      mode = "live";
+      const saved = await keychain("sessionGet");
+      if (saved) {
+        try {
+          session = JSON.parse(saved);
+        } catch {}
+      }
+      await sync();
+    } else await demo(localStorage.getItem(roleKey) || "client");
+  }
+  async function live() {
+    mode = "live";
+    actor = null;
+    await sync();
+  }
+  async function otp(phone) {
+    await request("/auth/v1/otp", {
+      method: "POST",
+      body: { phone, create_user: true },
+    });
+  }
+  async function verify(phone, code) {
+    const s = await request("/auth/v1/verify", {
+      method: "POST",
+      body: { phone, token: code, type: "sms" },
+    });
+    await saveSession(s);
+    await live();
+  }
+  async function out() {
+    if (mode === "live" && session) {
+      try {
+        await request("/auth/v1/logout", {
+          method: "POST",
+          token: await getToken(),
+        });
+      } finally {
+        await saveSession(null);
+        actor = null;
+      }
+    }
+    if (mode === "demo") await demo("client");
+    else await sync();
+  }
+  async function act(op, p) {
+    if (!actor) throw Error("Sign in to continue.");
+    if (mode === "demo") {
+      const db = localDB();
+      core.mutate(db, actor, op, p);
+      localStorage.setItem(storeKey, JSON.stringify(db));
+      await sync();
+      return;
+    }
+    await request("/rest/v1/rpc/h2_action", {
+      method: "POST",
+      body: { op, p },
+      token: await getToken(),
+    });
+    if (op === "delete_account") {
+      await saveSession(null);
+      actor = null;
+    }
+    await sync();
+  }
+  async function onboard(kind, p) {
+    const result = await request("/rest/v1/rpc/h2_onboard", {
+      method: "POST",
+      body: { kind, p },
+      token: await getToken(),
+    });
+    await sync();
+    return result;
+  }
+  function clearDemo() {
+    localStorage.removeItem(storeKey);
+    return demo("client");
+  }
+  return {
+    start,
+    demo,
+    live,
+    onboard,
+    otp,
+    verify,
+    out,
+    act,
+    sync,
+    clearDemo,
+    native,
+    configured,
+    get mode() {
+      return mode;
+    },
+    get actor() {
+      return actor;
+    },
+    get db() {
+      return snapshot;
+    },
+  };
+})();
+</script><script>(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s),
+    app = $("#app"),
+    C = H2Core;
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const paths = {
+    brand:
+      '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 13M8 16 21 3M14 9l-1 1"/>',
+    discover: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
+    bookings:
+      '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18"/>',
+    inbox: '<path d="M4 5h16v12H9l-5 4z"/>',
+    account: '<circle cx="12" cy="7" r="4"/><path d="M4 21c0-8 16-8 16 0"/>',
+    team: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-7 12-7 12 0m1-15a3 3 0 0 1 0 6m1 3c3 0 4 2 4 5"/>',
+    schedule: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  };
+  const icon = (k, w = 21) =>
+    `<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[k] || ""}</svg>`;
+  const btn = (a, label, cl = "secondary", v = "") =>
+    `<button type="button" class="${cl}" data-do="${a}" data-v="${esc(v)}">${label}</button>`;
+  const field = (label, el) => `<label class="field">${label}${el}</label>`;
+  const empty = (t, p) =>
+    `<div class="empty"><strong>${esc(t)}</strong><p>${esc(p)}</p></div>`;
+  const section = (t, sub = "") =>
+    `<div class="sectionhead"><h2>${esc(t)}</h2><span class="rule">${esc(sub)}</span></div>`;
+  const top = (t, p = "", back = "") =>
+    `<div class="top">${back ? btn("back", "‹ Back", "back", back) : ""}<h1>${esc(t)}</h1>${p ? `<p>${esc(p)}</p>` : ""}</div>`;
+  const fmt = (d, opts) =>
+    new Intl.DateTimeFormat("en-GB", { timeZone: C.zone, ...opts }).format(
+      new Date(d),
+    );
+  const day = (d) =>
+      fmt(d, { weekday: "short", day: "numeric", month: "short" }),
+    clock = (d) => fmt(d, { hour: "2-digit", minute: "2-digit", hour12: true }),
+    money = (n) => "$" + Number(n);
+  const db = () => Data.db,
+    actor = () => Data.actor,
+    role = () => actor()?.role || "client",
+    barber = (id) => db().barbers.find((b) => b.id === id);
+  const roleNames = { client: "Client", barber: "Barber", owner: "Shop owner" };
+  const escPhoto = (p) =>
+    typeof p === "string" &&
+    p.length <= 180000 &&
+    /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p)
+      ? p
+      : "";
+  let page = "discover",
+    search = "",
+    homeOnly = false,
+    choice = {},
+    thread = null,
+    draftPhoto = "",
+    busy = false,
+    toastTimer,
+    fromProfile = false,
+    pendingPhone = "",
+    inviteCode = "",
+    memberKind = "independent";
+  function navKeys() {
+    return role() === "client"
+      ? [
+          ["discover", "Find a barber"],
+          ["bookings", "Bookings"],
+          ["inbox", "Messages"],
+          ["account", "Account"],
+        ]
+      : role() === "owner"
+        ? [
+            ["bookings", "Bookings"],
+            ["team", "Team"],
+            ["account", "Account"],
+          ]
+        : [
+            ["bookings", "Bookings"],
+            ["schedule", "Hours"],
+            ["inbox", "Messages"],
+            ["account", "Account"],
+          ];
+  }
+  function defaultPage() {
+    return role() === "client" ? "discover" : "bookings";
+  }
+  function go(s) {
+    page = s;
+    render();
+    window.scrollTo(0, 0);
+    const h = $("h1");
+    if (h) {
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
+  }
+  function notify(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (el.hidden = true), 4800);
+  }
+  function confirmAction(title, detail, yes) {
+    const d = $("#confirm");
+    $("#confirmTitle").textContent = title;
+    $("#confirmBody").textContent = detail;
+    $("#yes").textContent = yes;
+    d.showModal();
+    return new Promise((res) => {
+      d.addEventListener("close", () => res(d.returnValue === "yes"), {
+        once: true,
+      });
+    });
+  }
+  function portrait(b) {
+    return `<span class="portrait ${["teal", "clay", "olive"].includes(b.color) ? b.color : "teal"}" aria-hidden="true">${esc(b.initials)}</span>`;
+  }
+  function card(b) {
+    return `<button class="card" data-do="profile" data-v="${esc(b.id)}">${portrait(b)}<span class="meta"><strong>${esc(b.name)}</strong><span class="sub">${esc(b.specialty)}</span><span class="tag">${esc(b.area)}</span></span><span class="arrow" aria-hidden="true">›</span></button>`;
+  }
+  function matches() {
+    const q = search.trim().toLowerCase();
+    return db().barbers.filter(
+      (b) =>
+        b.active !== false &&
+        (!homeOnly || b.home) &&
+        [b.name, b.area, b.specialty].join(" ").toLowerCase().includes(q),
+    );
+  }
+  function gallery() {
+    const m = matches();
+    return (
+      m.map(card).join("") ||
+      empty(
+        "No barbers found",
+        db().barbers.length
+          ? "Try another area or style."
+          : "Barbers will appear as they join.",
+      )
+    );
+  }
+  function discover() {
+    return `<div class="hero"><i class="pole"></i><span class="eyebrow">Barbers in Lebanon</span><h1>Meet your barber<br>before you book.</h1><p>Find your cut, talk it through, and pick a time.</p></div><main>${section("Find a barber")}<label class="search"><span class="hidden">Search by barber, area or style</span><input type="search" id="search" aria-label="Search by barber, area or style" placeholder="Search by barber, area or style" value="${esc(search)}"></label><div class="filters">${[
+      ["All barbers", false],
+      ["Home visits", true],
+    ]
+      .map(
+        ([n, v]) =>
+          `<button class="chip" data-do="filter" data-v="${v}" aria-pressed="${v === homeOnly}">${n}</button>`,
+      )
+      .join(
+        "",
+      )}</div><div class="sectionhead"><span class="eyebrow">Barber directory</span><span id="count" class="rule">${matches().length} results</span></div><div id="gallery">${gallery()}</div>${Data.mode === "demo" ? '<p class="demofoot">Demo profiles and appointments stay on this device.</p>' : !actor() ? btn("login", "Sign in with +961 mobile", "primary wide") + btn("demo", "Try the demo", "secondary wide") : ""}</main>`;
+  }
+  function available() {
+    return db()
+      .slots.filter(
+        (s) =>
+          s.barber_id === choice.barber &&
+          !s.taken &&
+          Date.parse(s.starts_at) > Date.now(),
+      )
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  }
+  function profile() {
+    const b = barber(choice.barber);
+    if (!b) return empty("Barber unavailable", "Return to the directory.");
+    const low = Math.min(...db().services.map((s) => s.price));
+    return `<main><div class="top">${btn("back", "‹ Directory", "back", "discover")}<div class="row">${portrait(b)}<div><span class="eyebrow">${esc(b.area)}</span><h1>${esc(b.name)}</h1></div></div><p>${esc(b.bio)}</p></div><div class="box"><div class="spread"><strong>${esc(b.specialty)}</strong>${Number.isFinite(low) ? `<span class="price">From ${money(low)}</span>` : ""}</div><p class="sub">${b.home ? "At the shop or at your home" : "Appointments at the shop"}</p></div>${section("Services")}<div class="box">${db()
+      .services.map(
+        (s) =>
+          `<div class="item spread"><div><strong>${esc(s.name)}</strong><div class="sub">${s.minutes} minutes</div></div><span class="price">${money(s.price)}</span></div>`,
+      )
+      .join(
+        "",
+      )}</div>${btn("bookStart", "Choose an appointment", "primary wide")}${btn("chatStart", "Message barber", "secondary wide")}</main>`;
+  }
+  function booking() {
+    const b = barber(choice.barber);
+    const svc = db().services.find((s) => s.id === choice.service);
+    const slots = available(),
+      days = [...new Set(slots.map((s) => C.key(new Date(s.starts_at))))];
+    if (!days.includes(choice.day)) choice.day = days[0];
+    const times = slots.filter(
+      (s) => C.key(new Date(s.starts_at)) === choice.day,
+    );
+    return `<main>${top("Choose an appointment", b.name + " · Times in Beirut", "profile")}<form id="reserve">${field(
+      "Service",
+      `<select id="service">${db()
+        .services.map(
+          (s) =>
+            `<option value="${esc(s.id)}" ${s.id === choice.service ? "selected" : ""}>${esc(s.name)} · ${s.minutes} min · ${money(s.price)}</option>`,
+        )
+        .join("")}</select>`,
+    )}${section("Available times")}<div class="dategrid">${days.map((d) => `<button type="button" class="chip" data-do="day" data-v="${d}" aria-pressed="${d === choice.day}">${day(C.beirutTime(d, 12))}</button>`).join("")}</div><div class="filters">${times.map((s) => `<button type="button" class="chip" data-do="time" data-v="${s.id}" aria-pressed="${s.id === choice.slot}">${clock(s.starts_at)}</button>`).join("")}</div>${slots.length ? "" : empty("No open times", "Message the barber or check another day.")}${field("Visit", `<select id="visit"><option value="shop">At the shop</option>${b.home ? `<option value="home" ${choice.visit === "home" ? "selected" : ""}>At my home</option>` : ""}</select>`)}${field("Your name", `<input name="client_name" autocomplete="given-name" maxlength="80" required value="${esc(choice.name)}">`)}${choice.visit === "home" ? field("Home visit address", `<input name="address" autocomplete="street-address" maxlength="240" required value="${esc(choice.address)}">`) : ""}<button class="primary wide" ${!choice.slot || !svc ? "disabled" : ""}>Request appointment${svc ? " · " + money(svc.price) : ""}</button></form></main>`;
+  }
+  function bookingList() {
+    const r = role(),
+      rows = [...db().bookings].sort(
+        (a, b) =>
+          Number(C.active(b)) - Number(C.active(a)) ||
+          Date.parse(a.starts_at) - Date.parse(b.starts_at),
+      );
+    return `<main>${top(r === "client" ? "Your bookings" : r === "owner" ? "Shop appointments" : "Your appointments", r === "client" ? "Track your requests and confirmed appointments." : "Review requests and upcoming visits.")}${
+      rows.length
+        ? rows
+            .map((b) => {
+              const bar = barber(b.barber_id),
+                staff = r !== "client";
+              return `<article class="box"><div class="spread"><span class="eyebrow">${esc(day(b.starts_at))} · ${esc(clock(b.starts_at))}</span><span class="status ${esc(b.status)}">${esc(b.status)}</span></div><h2 style="margin:10px 0">${esc(b.service_name)}</h2><div class="sub">${esc(bar?.name)} · ${b.minutes} min · ${money(b.price)} · ${b.visit === "home" ? "Home visit" : "At the shop"}</div>${staff ? `<p><strong>${esc(b.client_name)}</strong></p>` : ""}${b.visit === "home" ? `<p class="sub">${esc(b.address)}</p>` : ""}<div class="actions">${staff && b.status === "requested" ? btn("status", "Confirm", "primary", b.id + "|confirmed") : ""}${staff && b.status === "confirmed" && Date.parse(b.starts_at) <= Date.now() ? btn("status", "Complete", "primary", b.id + "|completed") : ""}${b.status === "confirmed" && Data.native() ? btn("calendar", "Add to Calendar", "secondary", b.id) : ""}${C.active(b) ? btn("status", "Cancel", "quiet", b.id + "|cancelled") : ""}</div></article>`;
+            })
+            .join("")
+        : empty(
+            "No appointments yet",
+            r === "client"
+              ? "Choose a barber and request your first appointment."
+              : "New client requests will appear here.",
+          )
+    }${!rows.length && r === "client" ? btn("back", "Find a barber", "primary wide", "discover") : ""}</main>`;
+  }
+  function permittedTeam() {
+    return db().barbers.filter(
+      (b) =>
+        b.active !== false &&
+        (role() === "owner"
+          ? b.shop_id === actor().shop_id
+          : b.id === actor()?.barber_id),
+    );
+  }
+  function hours() {
+    const staff = permittedTeam();
+    const items = staff
+      .map(
+        (b) =>
+          `<div class="box"><div class="row">${portrait(b)}<div><strong>${esc(b.name)}</strong><div class="sub">${esc(b.area)}</div></div></div><p class="sub">${db().slots.filter((s) => s.barber_id === b.id && !s.taken && Date.parse(s.starts_at) > Date.now()).length} open times in the schedule</p></div>`,
+      )
+      .join("");
+    return `<main>${top(role() === "owner" ? "Your team" : "Your hours", "Open appointment times for clients. All times are in Beirut.")}${items}${role() === "owner" && Data.mode === "live" ? btn("invite", "Create a barber invite", "primary wide") + (inviteCode ? field("Single-use team code · expires in 48 hours", `<input readonly value="${esc(inviteCode)}">`) : "") : ""}${staff.length ? `<form id="slotform" class="box"><h2>Open a time</h2>${field("Barber", `<select name="barber_id">${staff.map((b) => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("")}</select>`)}${field("Date", `<input type="date" name="date" required min="${C.key(new Date())}">`)}${field("Start time", `<select name="hour">${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${i === 10 ? "selected" : ""}>${String(i).padStart(2, "0")}:00</option>`).join("")}</select>`)}<button class="primary">Open time</button></form>` : empty("No barbers assigned", "The shop operator can assign your team.")}</main>`;
+  }
+  function threads() {
+    const map = new Map();
+    db().messages.forEach((m) => map.set(m.client_id + "|" + m.barber_id, m));
+    const rows = [...map.values()].reverse();
+    return `<main>${top("Messages", "Talk through the cut before your visit.")}${rows.map((m) => `<button class="card" data-do="openThread" data-v="${m.client_id}|${m.barber_id}"><span class="meta"><strong>${esc(role() === "client" ? barber(m.barber_id)?.name : "Client · " + m.client_id.slice(-5))}</strong><span class="sub">${esc(m.body.slice(0, 75) || "Photo")}</span></span><span class="arrow">›</span></button>`).join("") || empty("No conversations yet", role() === "client" ? "Open a barber profile and tap Message barber." : "When a client writes, their conversation will appear here.")}</main>`;
+  }
+  function chat() {
+    const { client_id, barber_id } = thread,
+      pair = (m) => m.client_id === client_id && m.barber_id === barber_id;
+    const blocked = db().blocks.some(pair),
+      rows = db().messages.filter(pair);
+    return `<main>${top(role() === "client" ? barber(barber_id)?.name || "Barber" : "Client · " + client_id.slice(-5), "Private conversation", fromProfile ? "profile" : "inbox")}<div id="messages">${rows.map((m) => `<article class="msg ${m.sender_id === actor().id ? "mine" : ""}">${escPhoto(m.photo) ? `<img src="${escPhoto(m.photo)}" alt="Shared hairstyle reference">` : ""}<p>${esc(m.body)}</p><time>${day(m.created_at)} · ${clock(m.created_at)}</time>${m.sender_id !== actor().id ? btn("report", "Report", "quiet small", m.id) : ""}</article>`).join("") || empty("Start the conversation", "Describe the cut you want or add a reference photo.")}</div>${blocked ? empty("Conversation blocked", "Messages are closed for this conversation.") : `<form id="chatForm" class="box">${field("Your message", '<textarea name="body" rows="2" maxlength="1000" placeholder="Write a message"></textarea>')}<div id="attachment"></div><div class="actions"><label class="secondary attach">Add photo<input id="photo" type="file" accept="image/*" aria-label="Add reference photo"></label><button class="primary">Send</button></div></form>${rows.length ? btn("block", "Block conversation", "quiet") : ""}`}</main>`;
+  }
+  function account() {
+    return `<main>${top("Account")}<div class="box"><span class="eyebrow">${Data.mode === "demo" ? "On-device demo" : "Live account"}</span><h2 style="margin-top:8px">${esc(actor() ? roleNames[role()] : "Guest")}</h2><p class="sub">${Data.mode === "demo" ? "Try the same appointment from each role. All demo data stays on this device." : actor() ? "Your access is linked to your verified mobile number." : "Browse barbers or sign in to request an appointment."}</p></div>${Data.mode === "demo" ? section("Switch demo role") + ["client", "barber", "owner"].map((r) => btn("role", roleNames[r] + (r === role() ? " · selected" : ""), "secondary wide", r)).join("") + (Data.configured ? btn("live", "Return to live app", "primary wide") : "") + btn("reset", "Reset demo data", "quiet wide") : (!actor() ? btn("login", "Sign in with mobile", "primary wide") : btn("logout", "Sign out", "secondary wide")) + (actor() && role() === "client" ? btn("back", "Join as barber or shop owner", "secondary wide", "join") : "") + btn("demo", "Open on-device demo", "secondary wide") + (actor() ? btn("delete", "Delete account", "danger wide") : "")}${btn("back", "Privacy", "quiet wide", "privacy")}</main>`;
+  }
+  function join() {
+    return `<main>${top("Join Halla2", "Create your own shop or join a team using its invitation code.", "account")}<form id="onboarding" class="box">${field("I am", `<select id="memberKind"><option value="independent">An independent barber</option><option value="join" ${memberKind === "join" ? "selected" : ""}>A barber joining a shop</option><option value="owner" ${memberKind === "owner" ? "selected" : ""}>A shop owner</option></select>`)}${field(memberKind === "owner" ? "Shop name" : "Public barber name", '<input name="name" required maxlength="80">')}${field("Area", '<input name="area" required maxlength="80">')}${memberKind === "join" ? field("Team invite code", '<input name="code" required>') : ""}${memberKind !== "owner" ? field("Specialty", '<input name="specialty" required maxlength="120">') + field("About your work", '<textarea name="bio" maxlength="500"></textarea>') + '<label><input type="checkbox" name="home"> Offer home visits</label>' : ""}<p class="sub">Your account will use the selected professional role.</p><button class="primary">Set up workspace</button></form></main>`;
+  }
+  function privacy() {
+    return `<main>${top("Privacy", "", "account")}<div class="box"><h2>Demo mode</h2><p>Demo appointments, photos and messages are stored on this device. Reset demo data in Account to erase them.</p><h2>Live accounts</h2><p>The booking service uses your mobile number for sign-in. Your barber and their shop owner can see the name, service, appointment time and any home-visit address you provide. Chat and photo messages are visible to participants. The service operator can review reported content.</p><p>Use Block in a conversation to stop further messages. You can request account deletion directly in Account.</p></div></main>`;
+  }
+  function login() {
+    return `<main>${top("Mobile sign-in", pendingPhone ? "Enter the code from your text message." : "We’ll text a verification code to your Lebanese mobile number.", "account")}<form class="box" id="${pendingPhone ? "verify" : "otp"}">${pendingPhone ? field("Verification code", '<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>') : field("Mobile number (+961)", '<input name="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="03 123 456 or 71 234 567" required>')}<button class="primary wide">${pendingPhone ? "Verify and sign in" : "Send code"}</button>${pendingPhone ? btn("newPhone", "Use another number", "quiet") : ""}</form></main>`;
+  }
+  function render() {
+    if (!db()) return;
+    const views = {
+      join,
+      discover,
+      profile,
+      book: booking,
+      bookings: bookingList,
+      schedule: hours,
+      team: hours,
+      inbox: threads,
+      chat,
+      account,
+      privacy,
+      login,
+    };
+    const nav = navKeys();
+    const active =
+      page === "profile" || page === "book"
+        ? "discover"
+        : page === "chat"
+          ? "inbox"
+          : page === "privacy" || page === "login"
+            ? "account"
+            : page;
+    app.innerHTML = `<header><span class="brand">${icon("brand", 25)}Halla2</span>${btn("back", `<span class="live-dot"></span>${Data.mode === "demo" ? "Demo · " : ""}${esc(actor() ? roleNames[role()] : "Guest")}`, "workspace", "account")}</header>${(views[page] || discover)()}<nav class="bottom" aria-label="Main navigation"><div class="navinner">${nav.map(([k, n]) => `<button class="navbtn ${k === active ? "active" : ""}" ${k === active ? 'aria-current="page"' : ""} data-do="back" data-v="${k}">${icon(k)}${esc(n)}</button>`).join("")}</div></nav>`;
+  }
+  async function photoData(file) {
+    if (!file || !file.type.startsWith("image/"))
+      throw Error("Choose an image file.");
+    if (file.size > 20e6) throw Error("Choose a photo under 20 MB.");
+    const img = new Image(),
+      url = URL.createObjectURL(file);
+    try {
+      img.src = url;
+      await img.decode();
+      let scale = Math.min(1, 700 / Math.max(img.width, img.height));
+      for (let i = 0; i < 4; i++) {
+        const cvs = document.createElement("canvas");
+        cvs.width = Math.max(1, Math.round(img.width * scale));
+        cvs.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        ctx.drawImage(img, 0, 0, cvs.width, cvs.height);
+        const data = cvs.toDataURL("image/jpeg", 0.68);
+        if (data.length <= 180000) return data;
+        scale *= 0.72;
+      }
+      throw Error("Choose a smaller image.");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function run(fn) {
+    if (busy) return;
+    busy = true;
+    app.setAttribute("aria-busy", "true");
+    try {
+      await fn();
+    } catch (e) {
+      notify(e.message || "Please try again.");
+    } finally {
+      busy = false;
+      app.removeAttribute("aria-busy");
+    }
+  }
+  function remember() {
+    const f = $("#reserve");
+    if (f) {
+      choice.name = f.elements.client_name.value;
+      choice.address = f.elements.address?.value || "";
+    }
+  }
+  app.addEventListener("input", (e) => {
+    if (e.target.id === "search") {
+      search = e.target.value;
+      $("#gallery").innerHTML = gallery();
+      $("#count").textContent = matches().length + " results";
+    }
+  });
+  app.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.id === "memberKind") {
+      memberKind = el.value;
+      render();
+    }
+    if (el.id === "service" || el.id === "visit") {
+      remember();
+      choice[el.id] = el.value;
+      render();
+    }
+    if (el.id === "photo" && el.files.length)
+      run(async () => {
+        draftPhoto = await photoData(el.files[0]);
+        $("#attachment").innerHTML =
+          '<p class="sub">Photo attached</p><img class="thumb" alt="Attached photo preview" src="' +
+          draftPhoto +
+          '">';
+      });
+  });
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-do]");
+    if (!b) return;
+    run(async () => {
+      const v = b.dataset.v,
+        a = b.dataset.do;
+      switch (a) {
+        case "back":
+          go(v);
+          break;
+        case "filter":
+          homeOnly = v === "true";
+          render();
+          break;
+        case "profile":
+          choice = { barber: v };
+          go("profile");
+          break;
+        case "bookStart":
+          if (!actor()) {
+            pendingPhone = "";
+            go("login");
+            break;
+          }
+          choice = {
+            barber: choice.barber,
+            service: db().services[0]?.id,
+            visit: "shop",
+            id: C.uuid(),
+          };
+          go("book");
+          break;
+        case "day":
+          remember();
+          choice.day = v;
+          choice.slot = null;
+          render();
+          break;
+        case "time":
+          remember();
+          choice.slot = v;
+          render();
+          break;
+        case "status": {
+          const [id, status] = v.split("|");
+          if (
+            status === "cancelled" &&
+            !(await confirmAction(
+              "Cancel this appointment?",
+              "The time will become available to other clients.",
+              "Cancel appointment",
+            ))
+          )
+            return;
+          await Data.act("status", { id, status });
+          render();
+          notify("Appointment " + status + ".");
+          break;
+        }
+        case "role":
+        case "demo":
+          await Data.demo(a === "role" ? v : "client");
+          go(defaultPage());
+          break;
+        case "live":
+          await Data.live();
+          go(defaultPage());
+          break;
+        case "logout":
+          await Data.out();
+          go("discover");
+          break;
+        case "login":
+        case "newPhone":
+          pendingPhone = "";
+          go("login");
+          break;
+        case "chatStart":
+          if (!actor()) {
+            pendingPhone = "";
+            go("login");
+            break;
+          }
+          thread = { client_id: actor().id, barber_id: choice.barber };
+          fromProfile = true;
+          draftPhoto = "";
+          go("chat");
+          break;
+        case "openThread": {
+          const [client_id, barber_id] = v.split("|");
+          thread = { client_id, barber_id };
+          fromProfile = false;
+          draftPhoto = "";
+          go("chat");
+          break;
+        }
+        case "report":
+          if (
+            await confirmAction(
+              "Report this message?",
+              "A report will be recorded for moderation.",
+              "Report",
+            )
+          ) {
+            await Data.act("report", { ...thread, message_id: v });
+            notify(
+              Data.mode === "demo"
+                ? "Demo report recorded on this device."
+                : "Report sent.",
+            );
+          }
+          break;
+        case "block":
+          if (
+            await confirmAction(
+              "Block this conversation?",
+              "Neither participant will be able to send further messages.",
+              "Block",
+            )
+          ) {
+            await Data.act("block", thread);
+            render();
+          }
+          break;
+        case "reset":
+          if (
+            await confirmAction(
+              "Erase demo data?",
+              "This removes demo appointments, messages and photos on this device.",
+              "Erase demo",
+            )
+          ) {
+            await Data.clearDemo();
+            go("discover");
+          }
+          break;
+        case "delete":
+          if (
+            await confirmAction(
+              "Delete your account?",
+              "Your sign-in, bookings and conversations will be permanently deleted. Future appointments will be released.",
+              "Delete account",
+            )
+          ) {
+            await Data.act("delete_account", { confirm: "DELETE" });
+            go("discover");
+            notify("Account deleted.");
+          }
+          break;
+        case "calendar": {
+          const x = db().bookings.find((vv) => vv.id === v);
+          await Data.native().postMessage({
+            op: "calendar",
+            title: x.service_name + " · " + barber(x.barber_id).name,
+            start: x.starts_at,
+            minutes: x.minutes,
+            location: x.visit === "home" ? x.address : barber(x.barber_id).area,
+          });
+          break;
+        }
+        case "invite":
+          inviteCode = await Data.onboard("invite", {});
+          render();
+          break;
+        case "refresh":
+          await Data.sync();
+          render();
+          notify("Updated.");
+          break;
+      }
+    });
+  });
+  app.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.target,
+      form = new FormData(f);
+    run(async () => {
+      switch (f.id) {
+        case "reserve":
+          remember();
+          await Data.act("reserve", {
+            id: choice.id,
+            slot_id: choice.slot,
+            service_id: choice.service,
+            client_name: choice.name,
+            visit: choice.visit,
+            address: choice.address,
+          });
+          go("bookings");
+          notify("Appointment requested.");
+          break;
+        case "onboarding":
+          await Data.onboard(memberKind, {
+            name: form.get("name"),
+            area: form.get("area"),
+            code: form.get("code"),
+            bio: form.get("bio"),
+            specialty: form.get("specialty"),
+            home: form.get("home") === "on",
+          });
+          go(defaultPage());
+          break;
+        case "slotform":
+          await Data.act("slot", {
+            barber_id: form.get("barber_id"),
+            starts_at: C.beirutTime(form.get("date"), Number(form.get("hour"))),
+          });
+          render();
+          notify("Time available to book.");
+          break;
+        case "chatForm": {
+          if (!f.dataset.messageId) f.dataset.messageId = C.uuid();
+          await Data.act("send", {
+            ...thread,
+            id: f.dataset.messageId,
+            body: form.get("body"),
+            photo: draftPhoto,
+          });
+          draftPhoto = "";
+          render();
+          notify("Message sent.");
+          break;
+        }
+        case "otp": {
+          const phone = C.lebaneseMobile(form.get("phone"));
+          await Data.otp(phone);
+          pendingPhone = phone;
+          render();
+          break;
+        }
+        case "verify":
+          await Data.verify(pendingPhone, String(form.get("code")));
+          pendingPhone = "";
+          go(defaultPage());
+          break;
+      }
+    });
+  });
+  async function init() {
+    try {
+      await Data.start();
+      go(defaultPage());
+    } catch (e) {
+      app.innerHTML = `<main>${top("Can't reach Halla2", e.message)}<button id="retry" class="primary">Retry</button> <button id="offline" class="secondary">Open demo</button></main>`;
+      $("#retry").onclick = init;
+      $("#offline").onclick = async () => {
+        await Data.demo();
+        go("discover");
+      };
+    }
+  }
+  async function update() {
+    if (
+      busy ||
+      Data.mode !== "live" ||
+      !db() ||
+      !["bookings", "inbox", "discover", "schedule", "team", "chat"].includes(
+        page,
+      ) ||
+      document.hidden ||
+      document.activeElement?.matches("input,textarea,select") ||
+      $("dialog[open]") ||
+      draftPhoto ||
+      $("#chatForm textarea")?.value
+    )
+      return;
+    await run(async () => {
+      await Data.sync();
+      render();
+    });
+  }
+  window.addEventListener("focus", update);
+  setInterval(update, 45000);
+  init();
+})();
+</script></body></html>
