@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "146897277358",
+    "project_id": "halla2-app",
+    "storage_bucket": "halla2-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:146897277358:android:d92df3b01ce07bdf39383f",
+        "android_client_info": {
+          "package_name": "com.halla2.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAy4w1KNJavaUkZbV5P0pSMc0NpOZ7dHAI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
