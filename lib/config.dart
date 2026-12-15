@@ -40,12 +40,14 @@ class Plan {
 
 class AppConfig {
   final double creditLimit, afterSplit;
+  /// Plan fee for the first month (the trial month). 0 = free first month. `trialFee` in config/app.
+  final double trialFee;
   final int trialDays;
   final Plan basic, pro, shopBasic, shopPro;
   final Map<String, double> travel;
   final String topUpWhish, topUpOmt, supportWhatsApp;
   const AppConfig({
-    this.creditLimit = 20, this.trialDays = 30, this.afterSplit = 0.7,
+    this.creditLimit = 20, this.trialDays = 30, this.afterSplit = 0.7, this.trialFee = 0.99,
     this.basic = const Plan('basic', 'Basic', 0, 0.15), this.pro = const Plan('pro', 'Pro', 19.90, 0.08),
     this.shopBasic = const Plan('basic', 'Basic', 19.90, 0.08), this.shopPro = const Plan('pro', 'Pro', 30, 0.05),
     this.travel = const {'base': 1, 'perKm': 0.5, 'min': 2, 'max': 10},
@@ -71,7 +73,7 @@ class AppConfig {
     final tr = d['travel'] is Map ? d['travel'] as Map : const {};
     double t(String k, double def) => (tr[k] as num?)?.toDouble() ?? def;
     return AppConfig(
-      creditLimit: n('creditLimit', 20), trialDays: (d['trialDays'] as num?)?.toInt() ?? 30, afterSplit: n('afterSplit', 0.7),
+      creditLimit: n('creditLimit', 20), trialFee: n('trialFee', 0.99), trialDays: (d['trialDays'] as num?)?.toInt() ?? 30, afterSplit: n('afterSplit', 0.7),
       basic: p('indie', 'basic', 'Basic', 0, 0.15), pro: p('indie', 'pro', 'Pro', 19.90, 0.08),
       shopBasic: p('shop', 'basic', 'Basic', 19.90, 0.08), shopPro: p('shop', 'pro', 'Pro', 30, 0.05),
       travel: {'base': t('base', 1), 'perKm': t('perKm', 0.5), 'min': t('min', 2), 'max': t('max', 10)},

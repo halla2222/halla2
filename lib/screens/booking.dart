@@ -341,7 +341,7 @@ class BookingDetailScreen extends StatelessWidget {
           toast('Client notified you\'re on the way');
           break;
         case 'done':
-          if (!await confirmDialog(context, b.commissionRate == 0 ? 'Mark this cut as done? It\'s your free month – no Halla2 commission.' : 'Mark this cut as done? Halla2\'s ${(b.commissionRate * 100).round()}% of the service (${money(commissionFor(b.service, b.commissionRate))}) will be deducted from the Halla2 balance. The travel fee is all yours.', ok: 'Mark as done')) return;
+          if (!await confirmDialog(context, b.commissionRate == 0 ? 'Mark this cut as done? It\'s your first month – no Halla2 commission.' : 'Mark this cut as done? Halla2\'s ${(b.commissionRate * 100).round()}% of the service (${money(commissionFor(b.service, b.commissionRate))}) will be deducted from the Halla2 balance. The travel fee is all yours.', ok: 'Mark as done')) return;
           await R.updateBooking(id, {'status': 'done', 'doneAt': R.now});
           toast('Marked as done');
           break;

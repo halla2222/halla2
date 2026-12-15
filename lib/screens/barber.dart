@@ -188,7 +188,7 @@ class _WalletScreenState extends State<WalletScreen> {
         CardBox(border: C.gold, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('How Halla2 charges', style: TextStyle(fontWeight: FontWeight.w700)),
           gap8,
-          if (inTrial) Text('• Your first month is free – no plan fee and no commission until ${df.format(DateTime.fromMillisecondsSinceEpoch(S.trialEndsAt))}.', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+          if (inTrial) Text('• Your first month: ${cfg.trialFee > 0 ? 'only ${money(cfg.trialFee)}' : 'free'} – no plan fee and no commission until ${df.format(DateTime.fromMillisecondsSinceEpoch(S.trialEndsAt))}.', style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
           Text('• Your plan: ${plan.name} – ${plan.fee > 0 ? '${money(plan.fee)}/month + ' : 'no monthly fee, '}$ratePct% of the service price of every completed booking (hair, beard, everything), deducted automatically from this balance.', style: const TextStyle(fontSize: 13.5)),
           const Text('• Travel fees for home visits are 100% yours – Halla2 never takes commission on them.', style: TextStyle(fontSize: 13.5)),
           if (!inTrial && S.nextFeeAt > 0) Text('• Next plan fee on ${df.format(DateTime.fromMillisecondsSinceEpoch(S.nextFeeAt))}.', style: const TextStyle(fontSize: 13.5)),
