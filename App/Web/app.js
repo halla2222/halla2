@@ -59,6 +59,8 @@
   let page = "discover",
     search = "",
     homeOnly = false,
+    areaFilter = "",
+    plan = null,
     choice = {},
     thread = null,
     draftPhoto = "",
@@ -133,6 +135,7 @@
       (b) =>
         b.active !== false &&
         (!homeOnly || b.home) &&
+        (!areaFilter || b.area === areaFilter) &&
         [b.name, b.area, b.specialty].join(" ").toLowerCase().includes(q),
     );
   }
@@ -148,6 +151,17 @@
       )
     );
   }
+  function areaOptions(selected, blank) {
+    return (
+      (blank ? `<option value="">${esc(blank)}</option>` : "") +
+      C.areas
+        .map(
+          ([region, names]) =>
+            `<optgroup label="${esc(region)}">${names.map((n) => `<option ${n === selected ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`,
+        )
+        .join("")
+    );
+  }
   function discover() {
     return `<div class="hero"><i class="pole"></i><span class="eyebrow">Barbers in Lebanon</span><h1>Meet your barber<br>before you book.</h1><p>Find your cut, talk it through, and pick a time.</p></div><main>${section("Find a barber")}<label class="search"><span class="hidden">Search by barber, area or style</span><input type="search" id="search" aria-label="Search by barber, area or style" placeholder="Search by barber, area or style" value="${esc(search)}"></label><div class="filters">${[
       ["All barbers", false],
@@ -159,7 +173,7 @@
       )
       .join(
         "",
-      )}</div><div class="sectionhead"><span class="eyebrow">Barber directory</span><span id="count" class="rule">${matches().length} results</span></div><div id="gallery">${gallery()}</div>${Data.mode === "demo" ? '<p class="demofoot">Demo profiles and appointments stay on this device.</p>' : !actor() ? btn("login", "Sign in with +961 mobile", "primary wide") + btn("demo", "Try the demo", "secondary wide") : ""}</main>`;
+      )}</div><label class="field"><span class="hidden">Area</span><select id="areaFilter" aria-label="Filter by area">${areaOptions(areaFilter, "All areas")}</select></label><div class="sectionhead"><span class="eyebrow">Barber directory</span><span id="count" class="rule">${matches().length} results</span></div><div id="gallery">${gallery()}</div>${Data.mode === "demo" ? '<p class="demofoot">Demo profiles and appointments stay on this device.</p>' : !actor() ? btn("login", "Sign in with +961 mobile", "primary wide") + btn("demo", "Try the demo", "secondary wide") : ""}</main>`;
   }
   function available() {
     return db()
@@ -262,8 +276,27 @@
   function account() {
     return `<main>${top("Account")}<div class="box"><span class="eyebrow">${Data.mode === "demo" ? "On-device demo" : "Live account"}</span><h2 style="margin-top:8px">${esc(actor() ? roleNames[role()] : "Guest")}</h2><p class="sub">${Data.mode === "demo" ? "Try the same appointment from each role. All demo data stays on this device." : actor() ? "Your access is linked to your verified mobile number." : "Browse barbers or sign in to request an appointment."}</p></div>${Data.mode === "demo" ? section("Switch demo role") + ["client", "barber", "owner"].map((r) => btn("role", roleNames[r] + (r === role() ? " · selected" : ""), "secondary wide", r)).join("") + (Data.configured ? btn("live", "Return to live app", "primary wide") : "") + btn("reset", "Reset demo data", "quiet wide") : (!actor() ? btn("login", "Sign in with mobile", "primary wide") : btn("logout", "Sign out", "secondary wide")) + (actor() && role() === "client" ? btn("back", "Join as barber or shop owner", "secondary wide", "join") : "") + btn("demo", "Open on-device demo", "secondary wide") + (actor() ? btn("delete", "Delete account", "danger wide") : "")}${btn("back", "Privacy", "quiet wide", "privacy")}</main>`;
   }
+  const needsPlan = () => Data.native() && memberKind !== "join";
+  function planBox() {
+    if (!needsPlan()) return "";
+    if (plan === null) {
+      plan = { loading: true };
+      Data.plan()
+        .then((p) => (plan = p || {}))
+        .catch(() => (plan = {}))
+        .finally(() => page === "join" && render());
+    }
+    if (plan.loading)
+      return `<div class="box"><p class="sub">Loading the barber plan…</p></div>`;
+    if (plan.active)
+      return `<div class="box"><span class="eyebrow">Barber plan</span><h2 style="margin:8px 0">Active</h2><p class="sub">Manage or cancel it anytime in iPhone Settings → Apple ID → Subscriptions.</p></div>`;
+    if (!plan.price)
+      return `<div class="box"><span class="eyebrow">Barber plan</span><p class="sub">The barber plan is not available right now. Check your connection and try again.</p>${btn("planReload", "Try again", "secondary wide")}</div>`;
+    const first = plan.eligible && plan.intro;
+    return `<div class="box"><span class="eyebrow">Barber plan</span><h2 style="margin:8px 0">${first ? esc(plan.intro) + " for your first month" : esc(plan.price) + " per month"}</h2><p class="sub">${first ? "Then " + esc(plan.price) + " per month. " : ""}Get booked by clients across Lebanon, manage your schedule and chat with clients. Renews monthly until you cancel in iPhone Settings → Apple ID → Subscriptions.</p>${btn("planBuy", first ? "Start for " + esc(plan.intro) : "Subscribe for " + esc(plan.price) + " a month", "primary wide")}${btn("planRestore", "Restore purchase", "quiet wide")}</div>`;
+  }
   function join() {
-    return `<main>${top("Join Halla2", "Create your own shop or join a team using its invitation code.", "account")}<form id="onboarding" class="box">${field("I am", `<select id="memberKind"><option value="independent">An independent barber</option><option value="join" ${memberKind === "join" ? "selected" : ""}>A barber joining a shop</option><option value="owner" ${memberKind === "owner" ? "selected" : ""}>A shop owner</option></select>`)}${field(memberKind === "owner" ? "Shop name" : "Public barber name", '<input name="name" required maxlength="80">')}${field("Area", '<input name="area" required maxlength="80">')}${memberKind === "join" ? field("Team invite code", '<input name="code" required>') : ""}${memberKind !== "owner" ? field("Specialty", '<input name="specialty" required maxlength="120">') + field("About your work", '<textarea name="bio" maxlength="500"></textarea>') + '<label><input type="checkbox" name="home"> Offer home visits</label>' : ""}<p class="sub">Your account will use the selected professional role.</p><button class="primary">Set up workspace</button></form></main>`;
+    return `<main>${top("Join Halla2", "Create your own shop or join a team using its invitation code.", "account")}${planBox()}<form id="onboarding" class="box">${field("I am", `<select id="memberKind"><option value="independent">An independent barber</option><option value="join" ${memberKind === "join" ? "selected" : ""}>A barber joining a shop</option><option value="owner" ${memberKind === "owner" ? "selected" : ""}>A shop owner</option></select>`)}${field(memberKind === "owner" ? "Shop name" : "Public barber name", '<input name="name" required maxlength="80">')}${field("Area", `<select name="area" required>${areaOptions("", "Choose your area")}</select>`)}${memberKind === "join" ? field("Team invite code", '<input name="code" required>') : ""}${memberKind !== "owner" ? field("Specialty", '<input name="specialty" required maxlength="120">') + field("About your work", '<textarea name="bio" maxlength="500"></textarea>') + '<label><input type="checkbox" name="home"> Offer home visits</label>' : ""}<p class="sub">Your account will use the selected professional role.</p><button class="primary">Set up workspace</button></form></main>`;
   }
   function privacy() {
     return `<main>${top("Privacy", "", "account")}<div class="box"><h2>Demo mode</h2><p>Demo appointments, photos and messages are stored on this device. Reset demo data in Account to erase them.</p><h2>Live accounts</h2><p>The booking service uses your mobile number for sign-in. Your barber and their shop owner can see the name, service, appointment time and any home-visit address you provide. Chat and photo messages are visible to participants. The service operator can review reported content.</p><p>Use Block in a conversation to stop further messages. You can request account deletion directly in Account.</p></div></main>`;
@@ -354,6 +387,11 @@
   });
   app.addEventListener("change", (e) => {
     const el = e.target;
+    if (el.id === "areaFilter") {
+      areaFilter = el.value;
+      $("#gallery").innerHTML = gallery();
+      $("#count").textContent = matches().length + " results";
+    }
     if (el.id === "memberKind") {
       memberKind = el.value;
       render();
@@ -381,6 +419,17 @@
       switch (a) {
         case "back":
           go(v);
+          break;
+        case "planReload":
+          plan = null;
+          render();
+          break;
+        case "planBuy":
+        case "planRestore":
+          plan = (await (a === "planBuy" ? Data.planBuy() : Data.planRestore())) || plan;
+          render();
+          if (plan?.active) notify("Barber plan active.");
+          else if (a === "planRestore") notify("No active barber plan was found.");
           break;
         case "filter":
           homeOnly = v === "true";
@@ -564,6 +613,8 @@
           notify("Appointment requested.");
           break;
         case "onboarding":
+          if (needsPlan() && !plan?.active)
+            throw Error("Start the barber plan above to set up your workspace.");
           await Data.onboard(memberKind, {
             name: form.get("name"),
             area: form.get("area"),

@@ -3,6 +3,7 @@ import WebKit
 import EventKit
 import EventKitUI
 import Security
+import StoreKit
 
 @main
 struct Halla2App: App {
@@ -53,9 +54,69 @@ private enum SessionVault {
     enum VaultError: Error { case unavailable }
 }
 
+/// Barber plan: one auto-renewing monthly subscription with a $0.99 first-month introductory offer,
+/// both configured in App Store Connect. StoreKit verifies every transaction's signature on device.
+enum BarberPlan {
+    static let productID = "com.halla2.app.barber.monthly"
+
+    static func product() async -> Product? {
+        try? await Product.products(for: [productID]).first
+    }
+    static func isActive() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let t) = result, t.productID == productID, t.revocationDate == nil { return true }
+        }
+        return false
+    }
+    static func status() async -> [String: Any] {
+        var out: [String: Any] = ["active": await isActive()]
+        if let p = await product() {
+            out["price"] = p.displayPrice
+            if let sub = p.subscription, let intro = sub.introductoryOffer {
+                out["intro"] = intro.displayPrice
+                out["eligible"] = await sub.isEligibleForIntroOffer
+            }
+        }
+        return out
+    }
+    static func buy() async throws -> [String: Any] {
+        guard let p = await product() else { throw PlanError.unavailable }
+        switch try await p.purchase() {
+        case .success(let verification):
+            guard case .verified(let t) = verification else { throw PlanError.unverified }
+            await t.finish()
+        case .pending, .userCancelled: break
+        @unknown default: break
+        }
+        return await status()
+    }
+    static func restore() async throws -> [String: Any] {
+        try await AppStore.sync()
+        return await status()
+    }
+    /// Finishes renewals and purchases approved outside the app (for example Ask to Buy).
+    static func listen() -> Task<Void, Never> {
+        Task.detached {
+            for await result in Transaction.updates {
+                if case .verified(let t) = result { await t.finish() }
+            }
+        }
+    }
+    enum PlanError: LocalizedError {
+        case unavailable, unverified
+        var errorDescription: String? {
+            switch self {
+            case .unavailable: return "The barber plan is not available right now."
+            case .unverified: return "The App Store could not verify this purchase."
+            }
+        }
+    }
+}
+
 final class BookingController: UIViewController, WKScriptMessageHandlerWithReply, WKNavigationDelegate, EKEventEditViewDelegate {
     private var webView: WKWebView!
     private let events = EKEventStore()
+    private let planUpdates = BarberPlan.listen()
     private var entry: URL? { Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web") }
 
     override func viewDidLoad() {
@@ -91,6 +152,19 @@ final class BookingController: UIViewController, WKScriptMessageHandlerWithReply
               let source = message.frameInfo.request.url, source.standardizedFileURL == entry?.standardizedFileURL,
               let data = message.body as? [String: Any], let op = data["op"] as? String else {
             replyHandler(nil, "Unrecognized request."); return
+        }
+        if op.hasPrefix("plan") {
+            Task { @MainActor in
+                do {
+                    switch op {
+                    case "planStatus": replyHandler(await BarberPlan.status(), nil)
+                    case "planBuy": replyHandler(try await BarberPlan.buy(), nil)
+                    case "planRestore": replyHandler(try await BarberPlan.restore(), nil)
+                    default: replyHandler(nil, "Unknown request.")
+                    }
+                } catch { replyHandler(nil, error.localizedDescription) }
+            }
+            return
         }
         do {
             switch op {
