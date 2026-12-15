@@ -52,6 +52,8 @@ class Session extends ChangeNotifier {
     if (u != null) {
       _startedAt = DateTime.now().millisecondsSinceEpoch;
       cfg = await R.config();
+      final extra = await R.configAreas();
+      if (extra.isNotEmpty) K.areas = extra;
       await reload();
       _notesSub = R.notes(u.uid).listen((l) {
         notes = l;

@@ -15,10 +15,17 @@ class K {
   /// app-review / test logins: no SMS, code 123456
   static const testLogins = ['+96170000001', '+96170000002', '+96170000003', '+96170000004', '+96170000005'];
   static const termsUrl = 'https://halla2-app.web.app/terms.html';
-  static const areas = [
+  /// Areas barbers and clients pick from. A list under `areas` in Firestore-style doc `config/app`
+  /// replaces this one at start-up, so new areas can be added without an app update.
+  static List<String> areas = [...defaultAreas];
+  static const defaultAreas = [
     'Achrafieh', 'Hamra', 'Mar Mikhael', 'Gemmayzeh', 'Badaro', 'Verdun', 'Ras Beirut',
     'Sin el Fil', 'Dekwaneh', 'Jdeideh', 'Zalka', 'Jal el Dib', 'Antelias', 'Dbayeh',
-    'Mansourieh', 'Hazmieh', 'Baabda', 'Rabieh', 'Broummana', 'Jounieh'
+    'Mansourieh', 'Hazmieh', 'Baabda', 'Rabieh', 'Broummana', 'Jounieh',
+    // South
+    'Sour', 'Al Hosh', 'Borj el Chemali', 'Ain Baal', 'Abbasiyeh', 'Maachouk', 'Bazourieh',
+    'Rashidieh', 'Qlaileh', 'Burghlieh', 'Jwaya', 'Qana', 'Deir Qanoun', 'Naqoura',
+    'Saida', 'Ghazieh', 'Zahrani', 'Nabatieh', 'Kfar Remman', 'Bint Jbeil', 'Tebnine', 'Marjayoun', 'Jezzine',
   ];
   static const styles = ['Taper fade', 'Skin fade', 'Classic cut', 'Buzz cut', 'Curly top', 'Beard design', 'Kids cut', 'Long hair'];
   static const hairTypes = ['Straight', 'Wavy', 'Curly', 'Thinning'];

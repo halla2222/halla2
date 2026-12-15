@@ -54,6 +54,14 @@ class R {
     try { return AppConfig.from((await db.doc('config/app').get()).data()); } catch (_) { return const AppConfig(); }
   }
 
+  /// Optional area list in `config/app` → `areas` (strings). Empty when not set.
+  static Future<List<String>> configAreas() async {
+    try {
+      final a = (await db.doc('config/app').get()).data()?['areas'];
+      return a is List ? a.whereType<String>().where((x) => x.trim().isNotEmpty).toList() : const [];
+    } catch (_) { return const []; }
+  }
+
   // ---------- barbers ----------
   static DocRef barberRef(String uid) => db.doc('barbers/$uid');
   static Future<Barber?> getBarber(String uid) async {

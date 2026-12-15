@@ -1,17 +1,12 @@
-# Halla2 – Codemagic build & publish (https://codemagic.io)
-# 1) ios-release      → builds the iPhone app and sends it to App Store Connect / TestFlight
-# 2) android-release  → builds the Android app bundle and sends it to Google Play (internal testing track)
-# 3) deploy-backend   → deploys Firestore/Storage rules, Cloud Functions and the privacy/terms pages to Firebase
-# Before the first build, add your Firebase files to the repo (see CODEMAGIC_SETUP.md):
-#   android/app/google-services.json   ios/Runner/GoogleService-Info.plist   (web/firebase-web-config.json optional)
-
+# Halla2 – iPhone build -> App Store Connect (TestFlight)
+# Builds the Flutter app in this repository (branch flutter-app).
 workflows:
   ios-release:
-    name: iOS – App Store
+    name: iOS - App Store
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: Halla2 App Store Connect   # name of the API key you add in Codemagic → Team integrations
+      app_store_connect: halla2
     environment:
       flutter: stable
       xcode: latest
@@ -20,21 +15,25 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.halla2.app
       vars:
-        APP_STORE_APPLE_ID: 0   # replace with the "Apple ID" number of your app in App Store Connect (App Information)
+        APP_STORE_APPLE_ID: 6842213825
     scripts:
-      - name: Firebase options
-        script: python3 tools/make_firebase_options.py
+      - name: Clean machine-specific files
+        script: |
+          rm -rf .dart_tool build .flutter-plugins .flutter-plugins-dependencies ios/Pods ios/Podfile.lock \
+            ios/Flutter/Generated.xcconfig ios/Flutter/flutter_export_environment.sh ios/Flutter/ephemeral android/local.properties
       - name: Get packages
         script: |
           flutter pub get
-          dart run flutter_launcher_icons
+          dart run flutter_launcher_icons || true
+      - name: Unit tests
+        script: flutter test
       - name: Install pods
         script: cd ios && pod install --repo-update
-      - name: Use signing profiles
+      - name: Signing
         script: xcode-project use-profiles
       - name: Build IPA
         script: |
-          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          LATEST=$(app-store-connect get-latest-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 1)
           flutter build ipa --release --build-number=$((LATEST + 1)) --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
@@ -43,57 +42,3 @@ workflows:
         auth: integration
         submit_to_testflight: true
         submit_to_app_store: false
-
-  android-release:
-    name: Android – Google Play
-    instance_type: linux_x2
-    max_build_duration: 60
-    environment:
-      flutter: stable
-      android_signing:
-        - halla2_upload            # name of the keystore you upload in Codemagic → Team settings → Code signing
-      groups:
-        - google_play              # contains GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-    scripts:
-      - name: Firebase options
-        script: python3 tools/make_firebase_options.py
-      - name: Get packages
-        script: |
-          flutter pub get
-          dart run flutter_launcher_icons
-      - name: Build app bundle
-        script: flutter build appbundle --release --build-number=$((PROJECT_BUILD_NUMBER + 1))
-    artifacts:
-      - build/app/outputs/bundle/release/*.aab
-    publishing:
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: internal
-        submit_as_draft: true      # Google requires drafts until the app's first release is reviewed
-
-  deploy-backend:
-    name: Firebase backend
-    instance_type: linux_x2
-    max_build_duration: 30
-    environment:
-      flutter: stable
-      node: 20
-      groups:
-        - firebase                 # FIREBASE_PROJECT_ID, FIREBASE_SERVICE_ACCOUNT (JSON key), optional ADMIN_PHONE, TOPUP_WHISH, SUPPORT_WHATSAPP
-    scripts:
-      - name: Service account
-        script: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > $CM_BUILD_DIR/sa.json
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$CM_BUILD_DIR/sa.json" >> $CM_ENV
-      - name: Build web (privacy & terms pages)
-        script: |
-          python3 tools/make_firebase_options.py || true
-          flutter pub get
-          flutter build web --release
-      - name: Deploy
-        script: |
-          npm install -g firebase-tools
-          (cd functions && npm install)
-          firebase deploy --only firestore,storage,functions,hosting --project "$FIREBASE_PROJECT_ID" --non-interactive --force
-      - name: Settings & admin
-        script: (cd functions && node ../tools/seed.js)
