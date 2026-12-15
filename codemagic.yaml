@@ -6,35 +6,37 @@ workflows:
     integrations:
       app_store_connect: Halla2 App Store Connect
     environment:
-      flutter: stable
       xcode: latest
-      cocoapods: default
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.halla2.app
       vars:
-        HALLA2_SOURCE_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_3M1PjZwcJv72jNN1fBGzktxVc4Z/b7f61bad-625d-4360-9bdd-2ac381f5eba9.zip
+        APP_STORE_APPLE_ID: 6842213825
+        XCODE_PROJECT: Halla2.xcodeproj
+        XCODE_SCHEME: Halla2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
     scripts:
-      - name: Download Halla2 source
-        script: |
-          set -euo pipefail
-          curl -sfL "$HALLA2_SOURCE_URL" -o /tmp/src.zip
-          rm -rf /tmp/src && mkdir -p /tmp/src && unzip -q /tmp/src.zip -d /tmp/src
-          rsync -a --exclude codemagic.yaml --exclude .git /tmp/src/halla2-app/ "$CM_BUILD_DIR"/
-      - name: Get packages
-        script: |
-          flutter pub get
-          dart run flutter_launcher_icons || true
-      - name: Install pods
-        script: cd ios && pod install --repo-update
+      - name: Booking rules
+        script: node --test tests/core.test.cjs
       - name: Signing
         script: xcode-project use-profiles
+      - name: Next build number
+        script: |
+          set -euo pipefail
+          LATEST=$(app-store-connect get-latest-build-number "$APP_STORE_APPLE_ID" || echo 1)
+          NEXT=$((LATEST + 1))
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" "$XCODE_PROJECT/project.pbxproj"
+          echo "Build number $NEXT"
       - name: Build IPA
-        script: flutter build ipa --release --build-number=$((BUILD_NUMBER + 1)) --export-options-plist=/Users/builder/export_options.plist
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: false
+        submit_to_testflight: true
         submit_to_app_store: false

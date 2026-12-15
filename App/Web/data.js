@@ -203,6 +203,10 @@ const Data = (() => {
     await sync();
     return result;
   }
+  // Barber plan: an App Store auto-renewing subscription handled by StoreKit in the iPhone app.
+  const plan = () => (native() ? keychain("planStatus") : Promise.resolve(null));
+  const planBuy = () => keychain("planBuy");
+  const planRestore = () => keychain("planRestore");
   function clearDemo() {
     localStorage.removeItem(storeKey);
     return demo("client");
@@ -214,6 +218,9 @@ const Data = (() => {
     onboard,
     otp,
     verify,
+    plan,
+    planBuy,
+    planRestore,
     out,
     act,
     sync,

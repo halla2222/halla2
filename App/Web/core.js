@@ -8,6 +8,15 @@
     barber: "20000000-0000-4000-8000-000000000002",
     owner: "20000000-0000-4000-8000-000000000003",
   };
+  // Areas barbers can pick from, grouped by region. Keep names short; they show on cards.
+  const areas = [
+    ["South · Sour", ["Sour", "Al Hosh", "Borj el Chemali", "Ain Baal", "Abbasiyeh", "Maachouk", "Bazourieh", "Rashidieh", "Qlaileh", "Burghlieh", "Jwaya", "Qana", "Deir Qanoun", "Naqoura"]],
+    ["South · Saida & Nabatieh", ["Saida", "Ghazieh", "Zahrani", "Jezzine", "Nabatieh", "Kfar Remman", "Marjayoun", "Bint Jbeil", "Tebnine"]],
+    ["Beirut", ["Hamra", "Achrafieh", "Mar Mikhael", "Gemmayzeh", "Verdun", "Ras Beirut", "Mazraa", "Tariq el Jdideh", "Badaro", "Downtown"]],
+    ["Mount Lebanon", ["Dahieh", "Hazmieh", "Baabda", "Choueifat", "Khaldeh", "Aley", "Jdeideh", "Dekwaneh", "Sin el Fil", "Dbayeh", "Jounieh", "Kaslik", "Byblos (Jbeil)", "Chouf"]],
+    ["North", ["Tripoli", "Batroun", "Zgharta", "Koura", "Akkar"]],
+    ["Bekaa", ["Zahle", "Chtaura", "Baalbek", "Hermel", "West Bekaa"]],
+  ];
   const barbers = [
     {
       id: "30000000-0000-4000-8000-000000000001",
@@ -324,6 +333,7 @@
     };
   }
   root.H2Core = {
+    areas,
     lebaneseMobile,
     seed,
     mutate,
