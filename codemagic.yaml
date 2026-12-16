@@ -42,3 +42,23 @@ workflows:
         auth: integration
         submit_to_testflight: true
         submit_to_app_store: false
+
+  android-release:
+    name: Android - Google Play
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      android_signing:
+        - halla2_upload
+    scripts:
+      - name: Get packages
+        script: |
+          flutter pub get
+          dart run flutter_launcher_icons || true
+      - name: Unit tests
+        script: flutter test
+      - name: Build app bundle
+        script: flutter build appbundle --release --build-number=$(( $(date +%s) / 60 - 29400000 ))
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
